@@ -3,7 +3,7 @@
 WonKey is a macropad configuration tool for Linux. One key, to rule them all.
 
 Configure supported USB macropads and mini-keyboards from one CLI: inspect connected pads with `wonkey`, bind keys, rotary knobs, multi-stroke macros, consumer media controls, and relative mouse actions, and set RGB or LED lighting.
-WonKey validates device capabilities and descriptors before every write, and verifies all 128 configuration bytes in memory after each write on devices that support readback.
+WonKey validates device capabilities and descriptors before every write, and verifies all 128 configuration bytes in memory after each write on XFKEY One Key Max (0112).
 
 [Build WonKey](https://github.com/wimpysworld/WonKey/blob/main/README.md#get-started), then [read the current settings](usage#read-settings).
 Read [device access requirements](hardware#device-selection-and-access) before a hardware command.
@@ -28,7 +28,7 @@ Read [device access requirements](hardware#device-selection-and-access) before a
 | Select a device and verify a change | [Device selection and verification](usage#device-selection-and-verification) |
 
 The [usage guide](usage) covers command syntax, unified device discovery, and supported settings.
-Bare `wonkey` reads settings and inspects connected devices without modifying them. `key`, `trigger`, `macro`, `mouse`, `media`, `rgb`, and `led` validate device capabilities (including optional `[CONTROL]` and `--layer` on `key`, `macro`, `mouse`, and `media`, `rgb` on `0112` and `8089:000c`, and `led <off|reactive|cycle>` on CH57x devices) and configure supported devices (`0112`, `1189:8890`, `514c:8851`, `514c:8850`, and `8089:000c`).
+Bare `wonkey` reads settings and inspects connected devices without modifying them. `key`, `trigger`, `macro`, `mouse`, `media`, `rgb`, and `led` validate device capabilities (including optional `[CONTROL]` and `--layer` on `key`, `macro`, `mouse`, and `media`, `rgb` on `0112` and SayoDevice macropads, and `led <off|reactive|cycle>` on CH57x devices) and configure all supported devices in the table above.
 
 ## Hardware and development
 
