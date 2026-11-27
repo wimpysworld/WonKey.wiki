@@ -16,6 +16,43 @@ Ask an administrator to configure access for the verified device.
 The 2x3P bootloader keeps `8089:000c` and creates a new hidraw node, so the access rule must match the VID and PID, not one node name.
 Do not guess a device from its hidraw or USB bus number.
 
+### Configure `udev` access
+
+Do not run `wonkey` as `root`.
+Do not change ownership on `/dev/bus/usb` or `/dev/hidraw*` manually, because Linux resets those nodes on reconnect.
+Create `/etc/udev/rules.d/70-wonkey.rules` so that it runs before `73-seat-late.rules`.
+For `hidraw` macropads, include the `IMPORT{builtin}="usb_id"` rule alongside the rule line(s) that match your verified macropad:
+
+```udev
+# Populate USB vendor, product, and interface properties for hidraw devices
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", IMPORT{builtin}="usb_id"
+
+# XFKEY One Key Max (0112, vendor hidraw on interface 03)
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="af88", ENV{ID_MODEL_ID}=="6688", ENV{ID_USB_INTERFACE_NUM}=="03", TAG+="uaccess"
+
+# CH57x Macropad Gen 1 (/dev/bus/usb transport)
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1189", ATTR{idProduct}=="8890", TAG+="uaccess"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="514c", ATTR{idProduct}=="8890", TAG+="uaccess"
+
+# CH57x Macropad Gen 2 (vendor hidraw on interface 00; replace 8850 with your verified PID: 8830..8833, 8840, 8842, 8850, or 8851)
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="1189", ENV{ID_MODEL_ID}=="8850", ENV{ID_USB_INTERFACE_NUM}=="00", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="514c", ENV{ID_MODEL_ID}=="8850", ENV{ID_USB_INTERFACE_NUM}=="00", TAG+="uaccess"
+
+# SayoDevice 2x3P (vendor hidraw on interface 01 in application mode, and interface 00 in bootloader mode; replace 000c if your verified SayoDevice model differs)
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="8089", ENV{ID_MODEL_ID}=="000c", ENV{ID_USB_INTERFACE_NUM}=="01", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="8089", ENV{ID_MODEL_ID}=="000c", ENV{ID_USB_INTERFACE_NUM}=="00", ENV{ID_USB_MODEL}=="Bootloader", TAG+="uaccess"
+```
+
+Reload `udev` rules after you save the file:
+
+```sh
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
+When `wonkey` still reports `permission denied`, unplug and reconnect the macropad.
+That reconnect lets `systemd-logind` apply the access list to the active local session.
+
 WonKey enumerates both supported device families automatically:
 
 - **XFKEY One Key Max (`0112`)**: Requires VID/PID `af88:6688`, revision `0100`, and exact USB/configuration bytes. All four report descriptors must match (62, 114, 25, and 34 bytes). The device must have interfaces 0 to 3 and one vendor hidraw mapping on interface 3 (usage page `FF00`, usage `01`, endpoints `84`/`04`, 64-byte payloads, and no report IDs). The shared serial `XFKEY` is not unique.
